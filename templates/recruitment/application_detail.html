@@ -1,0 +1,59 @@
+{% extends 'base/base.html' %}
+
+{% block title %}{{ application.candidate }}{% endblock %}
+{% block page_title %}Candidatura: {{ application.candidate }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">{{ application.job.title }}</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Candidato:</strong> {{ application.candidate.first_name }} {{ application.candidate.last_name }}</p>
+                    <p><strong>Status:</strong> 
+                        <span class="badge bg-{% if application.status == 'approved' %}success{% elif application.status == 'rejected' %}danger{% else %}warning{% endif %}">
+                            {{ application.get_status_display }}
+                        </span>
+                    </p>
+                    <p><strong>Avaliação:</strong> {{ application.rating }}/5</p>
+                    <p><strong>Notas:</strong> {{ application.notes|default:"Nenhuma nota" }}</p>
+                    
+                    <hr>
+                    <h6>Alterar Status</h6>
+                    <form method="POST" action="{% url 'recruitment:application_status_change' application.pk %}" class="d-flex gap-2">
+                        {% csrf_token %}
+                        <select name="status" class="form-select" style="width: 300px;">
+                            {% for code, name in status_choices %}
+                            <option value="{{ code }}" {% if application.status == code %}selected{% endif %}>{{ name }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-primary">Atualizar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">Entrevistas ({{ interviews.count }})</h6>
+                </div>
+                <div class="list-group list-group-flush">
+                    {% for interview in interviews %}
+                    <div class="list-group-item">
+                        <strong>{{ interview.get_interview_type_display }}</strong><br>
+                        <small class="text-muted">{{ interview.scheduled_at|date:'d/m/Y H:i' }}</small><br>
+                        <small>Score: {{ interview.score }}/10</small>
+                    </div>
+                    {% empty %}
+                    <p class="list-group-item text-muted">Nenhuma entrevista</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

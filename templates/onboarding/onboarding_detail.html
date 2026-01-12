@@ -1,0 +1,75 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Onboarding: {{ onboarding.employee }}{% endblock %}
+{% block page_title %}Onboarding: {{ onboarding.employee.get_full_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Informações</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Colaborador:</strong> {{ onboarding.employee.get_full_name }}</p>
+                    <p><strong>Data de Início:</strong> {{ onboarding.start_date|date:'d/m/Y' }}</p>
+                    <p><strong>Status:</strong> 
+                        <span class="badge bg-{% if onboarding.status == 'completed' %}success{% elif onboarding.status == 'in_progress' %}info{% else %}warning{% endif %}">
+                            {{ onboarding.get_status_display }}
+                        </span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Checklists -->
+    <div class="row">
+        {% for checklist in checklists %}
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">{{ checklist.title }}</h6>
+                </div>
+                <div class="list-group list-group-flush">
+                    {% for item in checklist.items.all %}
+                    <div class="list-group-item">
+                        <div class="d-flex align-items-center">
+                            <input 
+                                type="checkbox" 
+                                class="form-check-input checklist-toggle"
+                                data-item-id="{{ item.pk }}"
+                                {% if item.is_completed %}checked{% endif %}
+                                onchange="toggleChecklistItem(this)">
+                            <span class="ms-2 {% if item.is_completed %}text-muted text-decoration-line-through{% endif %}">
+                                {{ item.name }}
+                            </span>
+                        </div>
+                        {% if item.responsible %}
+                        <small class="text-muted ms-4">Responsável: {{ item.responsible.get_full_name }}</small>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+function toggleChecklistItem(checkbox) {
+    const itemId = checkbox.dataset.itemId;
+    const form = new FormData();
+    form.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+    
+    fetch(`/onboarding/checklist-item/${itemId}/toggle/`, {
+        method: 'POST',
+        body: form
+    })
+    .then(r => r.json())
+    .then(data => console.log('Item toggled'));
+}
+</script>
+{% endblock %}

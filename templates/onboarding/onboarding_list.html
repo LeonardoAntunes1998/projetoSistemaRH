@@ -1,0 +1,65 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Onboarding{% endblock %}
+{% block page_title %}Processos de Onboarding{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h4>Onboarding</h4>
+        </div>
+    </div>
+    
+    <!-- Filtro -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="d-flex gap-2">
+                <select name="status" class="form-select" style="width: 200px;">
+                    <option value="">Todos os Status</option>
+                    {% for code, name in status_choices %}
+                    <option value="{{ code }}" {% if code == selected_status %}selected{% endif %}>{{ name }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-outline-secondary">Filtrar</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Tabela -->
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th>Colaborador</th>
+                    <th>Cargo</th>
+                    <th>Data de Início</th>
+                    <th>Status</th>
+                    <th>Designado para</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for onboarding in onboardings %}
+                <tr>
+                    <td><strong>{{ onboarding.employee.get_full_name }}</strong></td>
+                    <td>{{ onboarding.job.position.name|default:"Não informado" }}</td>
+                    <td>{{ onboarding.start_date|date:'d/m/Y' }}</td>
+                    <td>
+                        <span class="badge bg-{% if onboarding.status == 'completed' %}success{% elif onboarding.status == 'in_progress' %}info{% elif onboarding.status == 'delayed' %}danger{% else %}warning{% endif %}">
+                            {{ onboarding.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ onboarding.assigned_to.get_full_name|default:"Não atribuído" }}</td>
+                    <td>
+                        <a href="{% url 'onboarding:onboarding_detail' onboarding.pk %}" class="btn btn-sm btn-outline-primary">Abrir</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center text-muted">Nenhum onboarding encontrado</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

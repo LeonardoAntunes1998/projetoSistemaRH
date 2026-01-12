@@ -1,0 +1,25 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Perfil{% endblock %}
+{% block page_title %}Meu Perfil{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Informações Pessoais</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Nome:</strong> {{ user.get_full_name }}</p>
+                    <p><strong>E-mail:</strong> {{ user.email }}</p>
+                    <p><strong>Perfil:</strong> {{ user.get_role_display }}</p>
+                    <p><strong>Telefone:</strong> {{ user.phone|default:"Não informado" }}</p>
+                    <a href="{% url 'accounts:profile_edit' %}" class="btn btn-primary">Editar</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Auditoria{% endblock %}
+{% block page_title %}Logs de Auditoria{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h4>Logs de Auditoria</h4>
+        </div>
+    </div>
+    
+    <!-- Filtros -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-2">
+                <div class="col-md-3">
+                    <select name="action" class="form-select" style="height: 38px;">
+                        <option value="">Todas as Ações</option>
+                        {% for code, name in action_choices %}
+                        <option value="{{ code }}" {% if code == selected_action %}selected{% endif %}>{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <input type="text" name="entity" class="form-control" placeholder="Entidade..." value="{{ selected_entity }}">
+                </div>
+                <div class="col-md-3">
+                    <input type="text" name="user" class="form-control" placeholder="Usuário..." value="{{ selected_user }}">
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-outline-secondary w-100">Filtrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Tabela -->
+    <div class="table-responsive">
+        <table class="table table-hover table-sm">
+            <thead class="table-light">
+                <tr>
+                    <th>Data/Hora</th>
+                    <th>Usuário</th>
+                    <th>Ação</th>
+                    <th>Entidade</th>
+                    <th>ID da Entidade</th>
+                    <th>IP</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td>{{ log.timestamp|date:'d/m/Y H:i:s' }}</td>
+                    <td>{{ log.user.username|default:"Sistema" }}</td>
+                    <td><span class="badge bg-info">{{ log.get_action_display }}</span></td>
+                    <td>{{ log.entity }}</td>
+                    <td><code>{{ log.entity_id }}</code></td>
+                    <td><code>{{ log.ip_address }}</code></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center text-muted">Nenhum log encontrado</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

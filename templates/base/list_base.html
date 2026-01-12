@@ -1,0 +1,198 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header com Título e Ação -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h3 style="color: #0066cc; font-weight: 700;">
+                {% block list_title %}Lista{% endblock %}
+            </h3>
+            <p class="text-muted">{% block list_subtitle %}{% endblock %}</p>
+        </div>
+        <div class="col-md-4 text-end">
+            {% block create_button %}
+            <a href="#" class="btn btn-primary" style="gap: 0.5rem;">
+                <i class="bi bi-plus-circle-fill"></i> Adicionar Novo
+            </a>
+            {% endblock %}
+        </div>
+    </div>
+
+    <!-- Filtros e Busca -->
+    {% if show_search %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="GET" class="d-flex gap-2">
+                        <input 
+                            type="text" 
+                            name="search" 
+                            class="form-control" 
+                            placeholder="Buscar..." 
+                            value="{{ request.GET.search }}"
+                            style="max-width: 300px;">
+                        <button type="submit" class="btn btn-outline-primary">
+                            <i class="bi bi-search"></i> Buscar
+                        </button>
+                        {% if request.GET.search %}
+                        <a href="?" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle"></i> Limpar
+                        </a>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Tabela de Resultados -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                {% block table_content %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                {% block table_headers %}
+                                <th>#</th>
+                                <th>Nome</th>
+                                <th>Status</th>
+                                <th>Data</th>
+                                <th style="width: 120px; text-align: center;">Ações</th>
+                                {% endblock %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% block table_rows %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted">
+                                    <i class="bi bi-inbox" style="font-size: 2rem; opacity: 0.5; display: block; margin-bottom: 0.5rem;"></i>
+                                    Nenhum resultado encontrado
+                                </td>
+                            </tr>
+                            {% endblock %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endblock %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Paginação -->
+    {% if is_paginated %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <nav aria-label="Paginação">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1">Primeira</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+                    </li>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                    {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}">Próxima</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Última</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .table thead th {
+        background-color: #e8f1ff;
+        color: #0066cc;
+        font-weight: 600;
+        border: none;
+        padding: 1rem;
+        vertical-align: middle;
+    }
+
+    .table tbody tr {
+        transition: background-color 0.2s ease;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .table tbody tr:hover {
+        background-color: rgba(0, 102, 204, 0.05);
+    }
+
+    .table tbody td {
+        padding: 1rem;
+        vertical-align: middle;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.4rem 0.75rem;
+        border-radius: 0.4rem;
+        font-weight: 500;
+        font-size: 0.85rem;
+    }
+
+    .status-badge::before {
+        content: '';
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+
+    .status-active::before {
+        background-color: #28a745;
+    }
+
+    .status-pending::before {
+        background-color: #ffc107;
+    }
+
+    .status-inactive::before {
+        background-color: #ccc;
+    }
+
+    .status-rejected::before {
+        background-color: #dc3545;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 0.25rem;
+        justify-content: center;
+    }
+
+    .action-buttons .btn-sm {
+        padding: 0.35rem 0.6rem;
+        font-size: 0.8rem;
+    }
+</style>
+{% endblock %}

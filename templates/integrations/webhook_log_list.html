@@ -1,0 +1,57 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Logs de Webhook{% endblock %}
+{% block page_title %}Logs de Webhook{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h4>Logs de Webhook</h4>
+        </div>
+    </div>
+    
+    <!-- Filtro -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="d-flex gap-2">
+                <select name="status" class="form-select" style="width: 200px;">
+                    <option value="">Todos os Status</option>
+                    {% for code, name in status_choices %}
+                    <option value="{{ code }}" {% if code == selected_status %}selected{% endif %}>{{ name }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-outline-secondary">Filtrar</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Tabela -->
+    <div class="table-responsive">
+        <table class="table table-hover table-sm">
+            <thead class="table-light">
+                <tr>
+                    <th>Data</th>
+                    <th>Evento</th>
+                    <th>Status</th>
+                    <th>Tentativas</th>
+                    <th>Código HTTP</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td>{{ log.created_at|date:'d/m/Y H:i:s' }}</td>
+                    <td>{{ log.integration.get_event_type_display }}</td>
+                    <td><span class="badge bg-{% if log.status == 'success' %}success{% elif log.status == 'failed' %}danger{% else %}warning{% endif %}">{{ log.get_status_display }}</span></td>
+                    <td>{{ log.attempts }}</td>
+                    <td><code>{{ log.response_code|default:"–" }}</code></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center text-muted">Nenhum log de webhook</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

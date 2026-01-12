@@ -1,0 +1,70 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Nova Vaga{% endblock %}
+{% block page_title %}Criar Nova Vaga{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Nova Vaga</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="title" class="form-label">Título da Vaga *</label>
+                            <input type="text" class="form-control" name="title" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="position" class="form-label">Cargo *</label>
+                            <select name="position" class="form-select" required>
+                                <option value="">Selecione um cargo</option>
+                                {% for pos in positions %}
+                                <option value="{{ pos.pk }}">{{ pos.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="department" class="form-label">Departamento *</label>
+                                <select name="department" class="form-select" required>
+                                    <option value="">Selecione</option>
+                                    {% for dept in departments %}
+                                    <option value="{{ dept.pk }}">{{ dept.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="unit" class="form-label">Unidade *</label>
+                                <select name="unit" class="form-select" required>
+                                    <option value="">Selecione</option>
+                                    {% for u in units %}
+                                    <option value="{{ u.pk }}">{{ u.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="vacancy_count" class="form-label">Número de Vagas</label>
+                            <input type="number" class="form-control" name="vacancy_count" value="1" min="1">
+                        </div>
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Descrição *</label>
+                            <textarea class="form-control" name="description" rows="5" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="requirements" class="form-label">Requisitos *</label>
+                            <textarea class="form-control" name="requirements" rows="5" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Criar Vaga</button>
+                        <a href="{% url 'recruitment:job_list' %}" class="btn btn-secondary">Cancelar</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

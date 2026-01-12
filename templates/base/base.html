@@ -1,0 +1,183 @@
+{% load static %}<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Sistema DSS-RH{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body style="overflow: hidden;">
+    <div class="d-flex" style="height: 100vh; overflow: hidden;">
+        <!-- Sidebar Navigation -->
+        {% if user.is_authenticated %}
+        <nav class="sidebar-nav" style="width: 260px; height: 100vh; background: linear-gradient(135deg, #0066cc 0%, #004499 100%); display: flex; flex-direction: column; flex-shrink: 0; box-shadow: 0 4px 12px rgba(0, 102, 204, 0.15);">
+            <!-- Logo -->
+            <div style="padding: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); flex-shrink: 0;">
+                <a href="/" style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none; color: white;">
+                    <i class="bi bi-briefcase-fill" style="font-size: 1.8rem;"></i>
+                    <span style="font-size: 1.25rem; font-weight: 700; letter-spacing: -0.5px;">DSS-RH</span>
+                </a>
+            </div>
+
+            <!-- Navigation Menu - Scrollable -->
+            <ul style="list-style: none; padding: 1rem 0.5rem; margin: 0; flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 0.5rem;">
+                <li>
+                    <a href="/" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; color: rgba(255,255,255,0.85); text-decoration: none; border-radius: 0.5rem; transition: all 0.3s ease;">
+                        <i class="bi bi-house-door-fill"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+
+                {% if user.role in 'admin|rh_manager|rh_analyst' %}
+                <li style="margin-top: 1rem;">
+                    <small style="color: rgba(255,255,255,0.5); font-weight: 600; padding: 0 1rem; opacity: 0.7; text-transform: uppercase; font-size: 0.75rem;">Recrutamento</small>
+                </li>
+                <li>
+                    <a href="{% url 'recruitment:job_list' %}" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; color: rgba(255,255,255,0.85); text-decoration: none; border-radius: 0.5rem; transition: all 0.3s ease;">
+                        <i class="bi bi-briefcase"></i>
+                        <span>Vagas</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'recruitment:candidate_list' %}" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; color: rgba(255,255,255,0.85); text-decoration: none; border-radius: 0.5rem; transition: all 0.3s ease;">
+                        <i class="bi bi-people-fill"></i>
+                        <span>Candidatos</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'onboarding:onboarding_list' %}" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; color: rgba(255,255,255,0.85); text-decoration: none; border-radius: 0.5rem; transition: all 0.3s ease;">
+                        <i class="bi bi-arrow-right-circle-fill"></i>
+                        <span>Onboarding</span>
+                    </a>
+                </li>
+                {% endif %}
+
+                <li style="margin-top: 1rem;">
+                    <small style="color: rgba(255,255,255,0.5); font-weight: 600; padding: 0 1rem; opacity: 0.7; text-transform: uppercase; font-size: 0.75rem;">Gestão</small>
+                </li>
+                <li>
+                    <a href="{% url 'documents:document_list' %}" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; color: rgba(255,255,255,0.85); text-decoration: none; border-radius: 0.5rem; transition: all 0.3s ease;">
+                        <i class="bi bi-file-earmark-text-fill"></i>
+                        <span>Documentos</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'requests:request_list' %}" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; color: rgba(255,255,255,0.85); text-decoration: none; border-radius: 0.5rem; transition: all 0.3s ease;">
+                        <i class="bi bi-chat-dots-fill"></i>
+                        <span>Solicitações</span>
+                    </a>
+                </li>
+
+                {% if user.role in 'admin|rh_manager|rh_analyst|contract_officer' %}
+                <li>
+                    <a href="{% url 'contracts:contract_list' %}" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; color: rgba(255,255,255,0.85); text-decoration: none; border-radius: 0.5rem; transition: all 0.3s ease;">
+                        <i class="bi bi-file-earmark-pdf-fill"></i>
+                        <span>Contratos</span>
+                    </a>
+                </li>
+                {% endif %}
+
+                {% if user.role == 'admin' %}
+                <li style="margin-top: 1rem;">
+                    <small style="color: rgba(255,255,255,0.5); font-weight: 600; padding: 0 1rem; opacity: 0.7; text-transform: uppercase; font-size: 0.75rem;">Administração</small>
+                </li>
+                <li>
+                    <a href="{% url 'auditing:audit_log_list' %}" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; color: rgba(255,255,255,0.85); text-decoration: none; border-radius: 0.5rem; transition: all 0.3s ease;">
+                        <i class="bi bi-shield-check"></i>
+                        <span>Auditoria</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'integrations:integration_list' %}" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; color: rgba(255,255,255,0.85); text-decoration: none; border-radius: 0.5rem; transition: all 0.3s ease;">
+                        <i class="bi bi-plug-fill"></i>
+                        <span>Integrações</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'org:org_dashboard' %}" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; color: rgba(255,255,255,0.85); text-decoration: none; border-radius: 0.5rem; transition: all 0.3s ease;">
+                        <i class="bi bi-diagram-2-fill"></i>
+                        <span>Organização</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; color: rgba(255,255,255,0.85); text-decoration: none; border-radius: 0.5rem; transition: all 0.3s ease;">
+                        <i class="bi bi-gear-fill"></i>
+                        <span>Configurações</span>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+
+            <!-- User Info - Fixed Bottom -->
+            <div style="padding: 1rem; border-top: 1px solid #da11111a; flex-shrink: 0;">
+                <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+                    <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 1rem;">
+                        {{ user.first_name|first|upper }}
+                    </div>
+                    <div>
+                        <small style="display: block; font-weight: 500; color: white; font-size: 0.85rem;">{{ user.get_full_name }}</small>
+                        <small style="display: block; opacity: 0.8; font-size: 0.75rem; color: rgba(255,255,255,0.8);">{{ user.get_role_display }}</small>
+                    </div>
+                </div>
+                <a href="{% url 'accounts:logout' %}" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0; color: rgba(255,255,255,0.85); text-decoration: none; font-size: 0.9rem; transition: all 0.3s ease;">
+                    <i class="bi bi-box-arrow-right"></i> Sair
+                </a>
+            </div>
+        </nav>
+        {% endif %}
+
+        <!-- Main Content Area -->
+        <div class="flex-grow-1 d-flex flex-column" style="width: 100%; overflow: hidden;">
+            <!-- Header -->
+            {% if user.is_authenticated %}
+            <header class="bg-white" style="border-bottom: 1px solid #e0e0e0; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);">
+                <div class="d-flex justify-content-between align-items-center p-3">
+                    <div>
+                        <h6 class="mb-0" style="color: #0066cc; font-weight: 600;">{% block page_title %}Página{% endblock %}</h6>
+                        <small class="text-muted">{% block page_subtitle %}{% endblock %}</small>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; align-items: center;">
+                        <a href="{% url 'accounts:profile' %}" class="btn btn-sm btn-outline-primary" title="Seu Perfil">
+                            <i class="bi bi-person-circle"></i> Perfil
+                        </a>
+                    </div>
+                </div>
+            </header>
+            {% endif %}
+
+            <!-- Alert Messages -->
+            {% if messages %}
+            <div class="p-3" style="background-color: #f8fafb;">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert" style="margin-bottom: 0.5rem;">
+                    <i class="bi bi-{{ message.tags|default:'info-circle' }}"></i>
+                    <span>{{ message }}</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Main Content -->
+            <main class="flex-grow-1 overflow-auto" style="background-color: #f8fafb; width: 100%;">
+                <div class="p-4">
+                    {% block content %}{% endblock %}
+                </div>
+            </main>
+
+            <!-- Footer -->
+            <footer style="background: white; border-top: 1px solid #e0e0e0; padding: 1rem; text-align: center; color: #666; font-size: 0.9rem;">
+                <small>© 2025 Sistema DSS-RH | Versão 1.0.0</small>
+            </footer>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

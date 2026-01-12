@@ -1,0 +1,8 @@
+﻿Django==4.2.26
+psycopg2-binary==2.9.10
+python-dotenv==1.0.1
+Pillow==10.2.0
+requests==2.32.3
+djangorestframework==3.14.0
+django-cors-headers==4.4.0
+gunicorn==23.0.0

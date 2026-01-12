@@ -1,0 +1,39 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Upload de Documento{% endblock %}
+{% block page_title %}Upload de Documento{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Upload de Documento</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="document_type" class="form-label">Tipo de Documento *</label>
+                            <select name="document_type" class="form-select" required>
+                                <option value="">Selecione um tipo</option>
+                                {% for dt in document_types %}
+                                <option value="{{ dt.pk }}">{{ dt.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="file" class="form-label">Arquivo *</label>
+                            <input type="file" class="form-control" name="file" required>
+                            <small class="text-muted">Formatos aceitos: PDF, DOC, DOCX</small>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Upload</button>
+                        <a href="{% url 'documents:document_list' %}" class="btn btn-secondary">Cancelar</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

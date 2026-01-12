@@ -1,0 +1,177 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h3 style="color: #0066cc; font-weight: 700;">
+                <i class="bi bi-{% block form_icon %}pencil-fill{% endblock %}"></i>
+                {% block form_title %}Formulário{% endblock %}
+            </h3>
+            <p class="text-muted">{% block form_subtitle %}{% endblock %}</p>
+        </div>
+    </div>
+
+    <!-- Form Card -->
+    <div class="row">
+        <div class="col-lg-8 offset-lg-2">
+            <div class="card" style="border: none; box-shadow: 0 2px 12px rgba(0,0,0,0.08);">
+                <div class="card-header" style="background: linear-gradient(135deg, #0066cc 0%, #0099ff 100%); border: none; padding: 1.5rem;">
+                    <h5 style="color: white; margin: 0; font-weight: 600;">
+                        {% block form_header %}Preencha os dados{% endblock %}
+                    </h5>
+                </div>
+
+                <div class="card-body p-4">
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="bi bi-exclamation-circle-fill"></i>
+                        <strong>Erro no formulário:</strong>
+                        {% for error in form.non_field_errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endif %}
+
+                    <form method="POST" enctype="multipart/form-data" novalidate class="needs-validation">
+                        {% csrf_token %}
+
+                        {% for field in form %}
+                            {% if field.widget.input_type != 'hidden' %}
+                            <div class="mb-3">
+                                {% if field.label %}
+                                <label for="{{ field.id_for_label }}" class="form-label">
+                                    {{ field.label }}
+                                    {% if field.field.required %}
+                                    <span style="color: #dc3545;">*</span>
+                                    {% endif %}
+                                </label>
+                                {% endif %}
+
+                                {% if field.widget.input_type == 'textarea' %}
+                                <textarea 
+                                    class="form-control {% if field.errors %}is-invalid{% endif %}"
+                                    id="{{ field.id_for_label }}"
+                                    name="{{ field.name }}"
+                                    {% if field.field.required %}required{% endif %}
+                                    placeholder="{{ field.label }}"
+                                    style="border: 1px solid #e0e0e0; border-radius: 0.5rem; min-height: 120px;">{{ field.value|default:'' }}</textarea>
+
+                                {% elif field.widget.input_type == 'select' %}
+                                <select 
+                                    class="form-select {% if field.errors %}is-invalid{% endif %}"
+                                    id="{{ field.id_for_label }}"
+                                    name="{{ field.name }}"
+                                    {% if field.field.required %}required{% endif %}
+                                    style="border: 1px solid #e0e0e0; border-radius: 0.5rem;">
+                                    {{ field }}
+                                </select>
+
+                                {% elif field.widget.input_type == 'checkbox' %}
+                                <div class="form-check">
+                                    <input 
+                                        class="form-check-input {% if field.errors %}is-invalid{% endif %}"
+                                        type="checkbox"
+                                        id="{{ field.id_for_label }}"
+                                        name="{{ field.name }}"
+                                        {% if field.value %}checked{% endif %}
+                                        style="border-color: #0066cc; cursor: pointer;">
+                                    <label class="form-check-label" for="{{ field.id_for_label }}" style="cursor: pointer;">
+                                        {{ field.label }}
+                                    </label>
+                                </div>
+
+                                {% elif field.widget.input_type == 'file' %}
+                                <input 
+                                    class="form-control {% if field.errors %}is-invalid{% endif %}"
+                                    type="file"
+                                    id="{{ field.id_for_label }}"
+                                    name="{{ field.name }}"
+                                    {% if field.field.required %}required{% endif %}
+                                    style="border: 1px solid #e0e0e0; border-radius: 0.5rem; padding: 0.75rem;">
+
+                                {% else %}
+                                <input 
+                                    class="form-control {% if field.errors %}is-invalid{% endif %}"
+                                    type="{{ field.widget.input_type }}"
+                                    id="{{ field.id_for_label }}"
+                                    name="{{ field.name }}"
+                                    value="{{ field.value|default:'' }}"
+                                    {% if field.field.required %}required{% endif %}
+                                    placeholder="{{ field.label }}"
+                                    style="border: 1px solid #e0e0e0; border-radius: 0.5rem; padding: 0.75rem;">
+                                {% endif %}
+
+                                {% if field.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in field.errors %}
+                                    <i class="bi bi-exclamation-circle"></i> {{ error }}<br>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+
+                                {% if field.help_text %}
+                                <small class="form-text text-muted">{{ field.help_text|safe }}</small>
+                                {% endif %}
+                            </div>
+                            {% else %}
+                            {{ field }}
+                            {% endif %}
+                        {% endfor %}
+
+                        <!-- Form Actions -->
+                        <div class="form-actions mt-4 pt-3 border-top">
+                            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                                <a href="javascript:history.back()" class="btn btn-outline-secondary">
+                                    <i class="bi bi-arrow-left"></i> Cancelar
+                                </a>
+                                <button type="submit" class="btn btn-primary" style="gap: 0.5rem;">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                    {% block submit_button %}Salvar{% endblock %}
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-label {
+        font-weight: 500;
+        color: #333;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #0066cc;
+        box-shadow: 0 0 0 0.2rem rgba(0, 102, 204, 0.25);
+        color: #333;
+    }
+
+    .form-control::placeholder {
+        color: #999;
+        opacity: 0.7;
+    }
+
+    .invalid-feedback {
+        color: #dc3545;
+        font-size: 0.85rem;
+        margin-top: 0.25rem;
+    }
+
+    .is-invalid {
+        border-color: #dc3545 !important;
+    }
+
+    .is-invalid:focus {
+        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+    }
+</style>
+{% endblock %}

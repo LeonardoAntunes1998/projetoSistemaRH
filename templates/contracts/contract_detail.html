@@ -1,0 +1,88 @@
+{% extends 'base/base.html' %}
+
+{% block title %}{{ contract.employee }}{% endblock %}
+{% block page_title %}Contrato: {{ contract.employee.get_full_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">{{ contract.employee.get_full_name }}</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Cargo:</strong> {{ contract.job_position.name|default:"Não informado" }}</p>
+                    <p><strong>Departamento:</strong> {{ contract.department.name }}</p>
+                    <p><strong>Unidade:</strong> {{ contract.unit.name }}</p>
+                    <p><strong>Tipo de Contrato:</strong> {{ contract.get_contract_type_display }}</p>
+                    <p><strong>Salário:</strong> R$ {{ contract.salary|floatformat:2 }}</p>
+                    <p><strong>Data de Início:</strong> {{ contract.start_date|date:'d/m/Y' }}</p>
+                    {% if contract.end_date %}
+                    <p><strong>Data de Término:</strong> {{ contract.end_date|date:'d/m/Y' }}</p>
+                    {% endif %}
+                    <p><strong>Status:</strong>
+                        <span class="badge bg-{% if contract.status == 'active' %}success{% elif contract.status == 'terminated' %}danger{% else %}warning{% endif %}">
+                            {{ contract.get_status_display }}
+                        </span>
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            {% if can_register_occurrence %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0">Ações</h6>
+                </div>
+                <div class="card-body">
+                    <a href="{% url 'contracts:occurrence_register' contract.pk %}" class="btn btn-sm btn-primary w-100">
+                        Registrar Ocorrência
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Ocorrências -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">Ocorrências ({{ occurrences.count }})</h6>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Tipo</th>
+                                <th>Título</th>
+                                <th>Data</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for occ in occurrences %}
+                            <tr>
+                                <td>{{ occ.get_occurrence_type_display }}</td>
+                                <td>{{ occ.title }}</td>
+                                <td>{{ occ.occurrence_date|date:'d/m/Y' }}</td>
+                                <td>
+                                    <span class="badge bg-{% if occ.is_resolved %}success{% else %}warning{% endif %}">
+                                        {% if occ.is_resolved %}Resolvida{% else %}Pendente{% endif %}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted">Nenhuma ocorrência</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

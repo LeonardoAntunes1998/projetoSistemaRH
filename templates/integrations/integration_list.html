@@ -1,0 +1,43 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Integrações{% endblock %}
+{% block page_title %}Integrações n8n{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <h4>Integrações n8n</h4>
+        </div>
+        <div class="col-md-6 text-end">
+            <a href="{% url 'integrations:webhook_log_list' %}" class="btn btn-outline-secondary">Ver Logs de Webhook</a>
+        </div>
+    </div>
+    
+    <!-- Integrações -->
+    <div class="row">
+        {% for integration in integrations %}
+        <div class="col-md-6 mb-3">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">{{ integration.get_event_type_display }}</h6>
+                </div>
+                <div class="card-body">
+                    <p><strong>Status:</strong> 
+                        <span class="badge bg-{% if integration.is_active %}success{% else %}danger{% endif %}">
+                            {% if integration.is_active %}Ativo{% else %}Inativo{% endif %}
+                        </span>
+                    </p>
+                    <p><strong>URL:</strong> <code>{{ integration.webhook_url }}</code></p>
+                    <p class="small text-muted">{{ integration.description }}</p>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <p class="text-muted text-center">Nenhuma integração configurada</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

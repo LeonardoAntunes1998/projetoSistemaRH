@@ -1,0 +1,35 @@
+{% extends 'base/base.html' %}
+
+{% block title %}{{ document.document_type.name }}{% endblock %}
+{% block page_title %}{{ document.document_type.name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">{{ document.document_type.name }}</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Usuário:</strong> {{ document.user.get_full_name }}</p>
+                    <p><strong>Status:</strong> 
+                        <span class="badge bg-{% if document.status == 'validated' %}success{% elif document.status == 'rejected' %}danger{% else %}warning{% endif %}">
+                            {{ document.get_status_display }}
+                        </span>
+                    </p>
+                    <p><strong>Data de Envio:</strong> {{ document.created_at|date:'d/m/Y H:i' }}</p>
+                    {% if document.expiration_date %}
+                    <p><strong>Data de Validade:</strong> {{ document.expiration_date|date:'d/m/Y' }}</p>
+                    {% endif %}
+                    <p><strong>Arquivo:</strong> <a href="{{ document.file.url }}" class="btn btn-sm btn-primary" target="_blank">Download</a></p>
+                    {% if document.notes %}
+                    <p><strong>Notas:</strong> {{ document.notes }}</p>
+                    {% endif %}
+                    <a href="{% url 'documents:document_list' %}" class="btn btn-secondary">Voltar</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Nova Solicitação{% endblock %}
+{% block page_title %}Criar Solicitação{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Nova Solicitação</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="request_type" class="form-label">Tipo de Solicitação *</label>
+                            <select name="request_type" class="form-select" required>
+                                <option value="">Selecione</option>
+                                {% for rt in request_types %}
+                                <option value="{{ rt.pk }}">{{ rt.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="title" class="form-label">Título *</label>
+                            <input type="text" class="form-control" name="title" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Descrição *</label>
+                            <textarea class="form-control" name="description" rows="5" required></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="start_date" class="form-label">Data de Início</label>
+                                <input type="date" class="form-control" name="start_date">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="end_date" class="form-label">Data de Fim</label>
+                                <input type="date" class="form-control" name="end_date">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Enviar Solicitação</button>
+                        <a href="{% url 'requests:request_list' %}" class="btn btn-secondary">Cancelar</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends 'base/base.html' %}
+
+{% block title %}{{ candidate.first_name }} {{ candidate.last_name }}{% endblock %}
+{% block page_title %}Candidato: {{ candidate.first_name }} {{ candidate.last_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Informações do Candidato</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Nome:</strong> {{ candidate.first_name }} {{ candidate.last_name }}</p>
+                    <p><strong>Email:</strong> {{ candidate.email }}</p>
+                    <p><strong>Telefone:</strong> {{ candidate.phone|default:"Não informado" }}</p>
+                    <p><strong>Experiência:</strong> {{ candidate.years_experience }} anos</p>
+                    <p><strong>Última Empresa:</strong> {{ candidate.last_company|default:"Não informado" }}</p>
+                    <p><strong>Prioridade:</strong> <span class="badge bg-info">{{ candidate.priority }}</span></p>
+                    {% if candidate.curriculum %}
+                    <p><strong>Currículo:</strong> <a href="{{ candidate.curriculum.url }}" class="btn btn-sm btn-outline-primary" target="_blank">Download</a></p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">Candidaturas ({{ applications.count }})</h6>
+                </div>
+                <div class="list-group list-group-flush">
+                    {% for app in applications %}
+                    <a href="{% url 'recruitment:application_detail' app.pk %}" class="list-group-item list-group-item-action">
+                        <strong>{{ app.job.title }}</strong><br>
+                        <small class="text-muted">{{ app.get_status_display }}</small>
+                    </a>
+                    {% empty %}
+                    <p class="list-group-item text-muted">Nenhuma candidatura</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Documentos{% endblock %}
+{% block page_title %}Meus Documentos{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <h4>Documentos</h4>
+        </div>
+        <div class="col-md-6 text-end">
+            <a href="{% url 'documents:document_upload' %}" class="btn btn-primary">+ Upload de Documento</a>
+        </div>
+    </div>
+    
+    <!-- Filtro -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="d-flex gap-2">
+                <select name="status" class="form-select" style="width: 200px;">
+                    <option value="">Todos os Status</option>
+                    {% for code, name in status_choices %}
+                    <option value="{{ code }}" {% if code == selected_status %}selected{% endif %}>{{ name }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-outline-secondary">Filtrar</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Tabela -->
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th>Tipo de Documento</th>
+                    <th>Usuário</th>
+                    <th>Status</th>
+                    <th>Data de Envio</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for document in documents %}
+                <tr>
+                    <td><strong>{{ document.document_type.name }}</strong></td>
+                    <td>{{ document.user.get_full_name }}</td>
+                    <td>
+                        <span class="badge bg-{% if document.status == 'validated' %}success{% elif document.status == 'rejected' %}danger{% elif document.status == 'submitted' %}info{% else %}warning{% endif %}">
+                            {{ document.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ document.created_at|date:'d/m/Y H:i' }}</td>
+                    <td>
+                        <a href="{% url 'documents:document_detail' document.pk %}" class="btn btn-sm btn-outline-primary">Ver</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center text-muted">Nenhum documento encontrado</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

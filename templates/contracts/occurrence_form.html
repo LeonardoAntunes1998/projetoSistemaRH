@@ -1,0 +1,47 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Registrar Ocorrência{% endblock %}
+{% block page_title %}Registrar Ocorrência no Contrato{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Registrar Ocorrência</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-3">Contrato: <strong>{{ contract.employee.get_full_name }}</strong></p>
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="occurrence_type" class="form-label">Tipo de Ocorrência *</label>
+                            <select name="occurrence_type" class="form-select" required>
+                                <option value="">Selecione</option>
+                                {% for code, name in occurrence_types %}
+                                <option value="{{ code }}">{{ name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="title" class="form-label">Título *</label>
+                            <input type="text" class="form-control" name="title" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Descrição *</label>
+                            <textarea class="form-control" name="description" rows="5" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="occurrence_date" class="form-label">Data da Ocorrência *</label>
+                            <input type="date" class="form-control" name="occurrence_date" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Registrar</button>
+                        <a href="{% url 'contracts:contract_detail' contract.pk %}" class="btn btn-secondary">Cancelar</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

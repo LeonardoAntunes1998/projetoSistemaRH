@@ -1,0 +1,47 @@
+{% extends 'base/base.html' %}
+
+{% block title %}{{ internal_request.title }}{% endblock %}
+{% block page_title %}{{ internal_request.title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">{{ internal_request.title }}</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Tipo:</strong> {{ internal_request.request_type.name }}</p>
+                    <p><strong>Status:</strong>
+                        <span class="badge bg-{% if internal_request.status == 'approved' %}success{% elif internal_request.status == 'rejected' %}danger{% else %}warning{% endif %}">
+                            {{ internal_request.get_status_display }}
+                        </span>
+                    </p>
+                    <p><strong>Descrição:</strong> {{ internal_request.description }}</p>
+                    {% if internal_request.start_date %}
+                    <p><strong>Data de Início:</strong> {{ internal_request.start_date|date:'d/m/Y' }}</p>
+                    {% endif %}
+                    {% if internal_request.end_date %}
+                    <p><strong>Data de Fim:</strong> {{ internal_request.end_date|date:'d/m/Y' }}</p>
+                    {% endif %}
+                    
+                    {% if can_approve and internal_request.status == 'submitted' %}
+                    <hr>
+                    <div class="d-flex gap-2">
+                        <form method="POST" action="{% url 'requests:request_approve' internal_request.pk %}" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success">Aprovar</button>
+                        </form>
+                        <form method="POST" action="{% url 'requests:request_reject' internal_request.pk %}" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger">Rejeitar</button>
+                        </form>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
